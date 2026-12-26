@@ -1,9 +1,9 @@
 # slopctl status
 
 Only verified facts, current state only: replace outdated text, do not add a log
-(AGENTS.md §2). PID 1, which it controls, has [its own](../slopinit/STATUS.md), and
-[its decisions](../slopinit/DECISIONS.md) are about both. Older evidence:
-[STATUS-ARCHIVE.md](../STATUS-ARCHIVE.md).
+(AGENTS.md §2). PID 1, which it controls, has [its own](https://github.com/Slopinux/slopinux/blob/main/docs/slopinit/STATUS.md), and
+[its decisions](https://github.com/Slopinux/slopinux/blob/main/docs/slopinit/DECISIONS.md) are about both. Older evidence:
+[STATUS-ARCHIVE.md](https://github.com/Slopinux/slopinux/blob/main/docs/STATUS-ARCHIVE.md).
 
 ## In progress
 
@@ -27,6 +27,6 @@ None recorded besides *Known problems* above.
 
 ## Next tasks
 
-1. Move to its own repository ([the steps](../DECENTRALIZATION.md#moving-a-component), D-274). The
+1. Move to its own repository ([the steps](https://github.com/Slopinux/slopinux/blob/main/docs/DECENTRALIZATION.md#moving-a-component), D-274). The
    files are ready; the first release there is 0.1.1. Its `slopinit.header` needs `slopinit`'s first
    release from its own repository (D-272). Nobody has created the repository yet.

@@ -1,6 +1,6 @@
 # slopctl tests
 
-Shared rules, deadlines and quality gates: [TESTING.md](../TESTING.md).
+Shared rules, deadlines and quality gates: [TESTING.md](https://github.com/Slopinux/slopinux/blob/main/docs/TESTING.md).
 
 - `make slopctl-test` (part of `make check`) — the program always uses the socket of PID 1, so this runs its
   source with another one (`tests/slopctl/at-path.c`), on which `tests/slopctl/test_slopctl.py` listens. It
