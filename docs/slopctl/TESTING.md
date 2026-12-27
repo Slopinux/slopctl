@@ -9,17 +9,38 @@ Shared rules, deadlines and quality gates: [TESTING.md](https://github.com/Slopi
   sent when the test was written, which every later version must understand (D-266); an answer in single
   bytes, one of 400 lines, and names that look like its end; answers that begin wrongly; one that ends
   too early, at every byte after the first line, and one that is too long, of which nothing may be printed
-  (#557); an output that cannot be written; no `slopinit`. After wrong arguments nothing may be sent. So
-  the program that the recipe builds is only built by the tests of the repository, not run (D-274).
+  (Slopinux/slopinux#557); an output that cannot be written; no `slopinit`. After wrong arguments nothing may
+  be sent.
 - `make slopctl-test-ubsan` (part of `make check`) — the same with UBSan traps.
-- In its own repository `make run-tests` boots Slopinux in QEMU and runs `tests/slopctl/boot.sl`: root
-  starts, restarts, enables, disables and stops a service, and each time `slopctl list` must show it. Here
+- `make run-tests` boots Slopinux in QEMU and runs `tests/slopctl/boot.sl`: root starts, restarts, enables,
+  disables and stops a service, and each time `slopctl list` must show it. In Slopinux/slopinux
   `make run-test-sdk` runs it.
+
+No suite here runs the program of the recipe: `make release` packages GCC's program and only fetches the
+recipe (D-274). **So before a release, build the recipe with the `slopcc` that it asks for and run the boot
+test with the result**, with `SLOPCC` as the `payload` of that package:
+
+```sh
+make release
+work=$PWD/build/recipe-boot
+source=$work/build/src/slopctl-$(sed -n 's/^RELEASE_VERSION *:= *//p' settings.mk)
+mkdir -p "$work/deps" "$source"
+ln -s "$SLOPCC" "$work/deps/slopcc"
+cp --parents LICENSE slopctl/*.c slopinit/include/slopinit.h "$source"
+sed "s,/deps/,$work/deps/,g; s,/build/src/,$work/build/src/," build/release/recipe/build.sh |
+    DESTDIR=$work sh
+cp "$work/bin/slopctl" build/bin/slopctl
+make --old-file="$PWD/build/.audit-slopctl" run-tests
+make clean
+```
+
+`--old-file` makes `make` take that program as it is. Without the `make clean` at the end the next release
+would contain it.
 
 ## Suites that stay in Slopinux/slopinux
 
-They run it with programs of other components. After the move they take the pinned package, which has no
-UBSan build (D-249).
+They run it with programs of other components. When the images there are made from packages, they take the
+published package, which has no UBSan build (D-249).
 
 | Suite | Needs |
 |---|---|
