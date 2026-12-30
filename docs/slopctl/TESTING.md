@@ -6,7 +6,7 @@ Shared rules, deadlines and quality gates: [TESTING.md](https://github.com/Slopi
   source with another one (`tests/slopctl/at-path.c`), on which `tests/slopctl/test_slopctl.py` listens. It
   compares every byte that is sent and printed: the request for each command, with `--now` before and
   after the name; the longest request, and one that is a byte longer; answers of `slopinit` as they were
-  sent when the test was written, which every later version must understand (D-266); an answer in single
+  sent when the test was written, which every later version must understand (D-266), also those with a reason and with a unit that failed; an answer in single
   bytes, one of 400 lines, and names that look like its end; answers that begin wrongly; one that ends
   too early, at every byte after the first line, and one that is too long, of which nothing may be printed
   (Slopinux/slopinux#557); an output that cannot be written; no `slopinit`; a socket that

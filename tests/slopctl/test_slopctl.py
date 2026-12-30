@@ -37,6 +37,22 @@ KEPT_ANSWERS = [
     (["reboot"], b"OK\n", 0, b"", b""),
     (["stop", "no-such-unit"], b"ERR unknown service\n", 1, b"",
      b"slopctl: unknown service\n"),
+    # The reasons of slopinit.
+    (["start", "web"], b"ERR cannot start web: /etc/slop/services/available/web.conf:4: unknown key 'restrat'\n",
+     1, b"", b"slopctl: cannot start web: /etc/slop/services/available/web.conf:4: unknown key 'restrat'\n"),
+    (["status", "web"], b"OK\nname=web\nstate=failed\nenabled=yes\npid=0\nexit=0\ndescription=\n"
+                        b"reason=/etc/slop/services/available/web.conf:4: unknown key 'restrat'\nEND\n", 0,
+     b"name=web\nstate=failed\nenabled=yes\npid=0\nexit=0\ndescription=\n"
+     b"reason=/etc/slop/services/available/web.conf:4: unknown key 'restrat'\n", b""),
+    # A unit that failed gives status 1, also without a reason, as slopinit 0.1 sends it. A unit may be
+    # called `failed`, and a reason of another unit may have the word.
+    (["reload"], b"OK\ndb\tstarted\nweb\tfailed\tits file is wrong\nEND\n", 1,
+     b"db\tstarted\nweb\tfailed\tits file is wrong\n", b""),
+    (["reload", "web"], b"OK\nweb\tfailed\nEND\n", 1, b"web\tfailed\n", b""),
+    (["reload"], b"OK\nfailed\tunchanged\nweb\tunchanged\tit has\tfailed\ndb\tfailedx\nEND\n", 0,
+     b"failed\tunchanged\nweb\tunchanged\tit has\tfailed\ndb\tfailedx\n", b""),
+    (["reload"], b"OK\nweb\tremoved\tit has no file any more\nEND\n", 0,
+     b"web\tremoved\tit has no file any more\n", b""),
     # What a later slopinit may add.
     (["status", "logger"], b"OK\nname=logger\nstate=running\nnew=1\nEND\n", 0,
      b"name=logger\nstate=running\nnew=1\n", b""),

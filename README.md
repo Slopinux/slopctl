@@ -11,6 +11,10 @@ slopctl reload [NAME]
 slopctl poweroff|reboot
 ```
 
+If a service does not start or its file is wrong, `start`, `status` and `reload` say why. The status of
+`reload` is 1 if it could not do everything, and a running service whose new file is wrong goes on as before.
+For that `slopinit` must be as new as this version.
+
 `slopinit.header` pins the protocol, which belongs to
 [slopinit](https://github.com/Slopinux/slopinit).
 [docs/slopctl/STATUS.md](docs/slopctl/STATUS.md) says what is missing.

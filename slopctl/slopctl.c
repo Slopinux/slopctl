@@ -61,6 +61,24 @@ static int connect_control(void)
     return fd;
 }
 
+/* Did slopinit say `failed` for one of the lines "NAME<tab>RESULT[<tab>REASON]"? */
+static int reload_failed(const char *lines)
+{
+    static const char failed[] = "\tfailed";
+    const size_t length = sizeof failed - 1;
+
+    while (*lines != '\0') {
+        while (*lines != '\t' && *lines != '\n' && *lines != '\0')
+            lines++;
+        if (strncmp(lines, failed, length) == 0 &&
+            (lines[length] == '\t' || lines[length] == '\n'))
+            return 1;
+        while (*lines != '\0' && *lines++ != '\n')
+            ;
+    }
+    return 0;
+}
+
 int main(int argc, char **argv)
 {
     char command[32];
@@ -194,6 +212,8 @@ int main(int argc, char **argv)
                           errno);
             return 1;
         }
+        if (strcmp(command, "RELOAD") == 0 && reload_failed(body))
+            return 1;
     }
     return 0;
 }
