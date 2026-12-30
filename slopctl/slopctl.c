@@ -135,8 +135,12 @@ int main(int argc, char **argv)
 
     fd = connect_control();
     if (fd < 0) {
-        (void)fprintf(stderr, "slopctl: cannot connect to %s: errno %d\n",
-                      SLOPINIT_CONTROL_SOCKET, errno);
+        if (errno == EACCES)
+            (void)fprintf(stderr, "slopctl: only root can control services and switch the "
+                          "computer off: log in as root (in the Live desktop, press F2)\n");
+        else
+            (void)fprintf(stderr, "slopctl: cannot connect to %s: errno %d\n",
+                          SLOPINIT_CONTROL_SOCKET, errno);
         return 1;
     }
     if (slop_write_all(fd, request, (size_t)n) != 0) {

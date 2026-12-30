@@ -114,6 +114,15 @@ def main():
     server.listen()
     server.settimeout(60)
 
+    # Another user than root. The system has the socket with mode 0600 of root.
+    os.chmod("control.sock", 0)
+    if os.geteuid() != 0:
+        for command in ("list", "poweroff"):
+            found = end(start(command))
+            check(found == (1, b"", b"slopctl: only root can control services and switch the computer off: "
+                            b"log in as root (in the Live desktop, press F2)\n"), f"not root: {found}")
+    os.chmod("control.sock", 0o600)
+
     for arguments, request in REQUESTS:
         ended = arguments[0].lower() in ("list", "status", "reload")
         found = ask(server, arguments, [b"OK\nEND\n" if ended else b"OK\n"])

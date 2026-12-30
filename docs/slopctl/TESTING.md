@@ -9,7 +9,8 @@ Shared rules, deadlines and quality gates: [TESTING.md](https://github.com/Slopi
   sent when the test was written, which every later version must understand (D-266); an answer in single
   bytes, one of 400 lines, and names that look like its end; answers that begin wrongly; one that ends
   too early, at every byte after the first line, and one that is too long, of which nothing may be printed
-  (Slopinux/slopinux#557); an output that cannot be written; no `slopinit`. After wrong arguments nothing may
+  (Slopinux/slopinux#557); an output that cannot be written; no `slopinit`; a socket that
+  belongs to somebody else, as for every user but root. After wrong arguments nothing may
   be sent.
 - `make slopctl-test-ubsan` (part of `make check`) — the same with UBSan traps.
 - `make run-tests` boots Slopinux in QEMU and runs `tests/slopctl/boot.sl`: root starts, restarts, enables,

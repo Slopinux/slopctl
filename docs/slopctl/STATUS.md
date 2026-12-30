@@ -18,7 +18,7 @@ Only verified facts, current state only: replace outdated text, do not add a log
 - **Implemented:** `list`, `status`, `start`, `stop`, `restart`, `enable [--now]`, `disable`, `reload [NAME]`, `poweroff` and `reboot`, through the control socket of `slopinit`
 - **Missing:** output for programs, independent review
 - **Builds:** ok 2026-12-26 (ELF audit, also with UBSan traps); package `slopctl` with `bin/slopctl`
-- **Tests:** host `slopctl-test` 70 checks PASS 2026-12-26 in the regular and UBSan builds, 10 of them with the kept answers of `slopinit` (D-266); QEMU: `boot-test-slopctl` PASS 2026-12-28, also with the program from the recipe, and in Slopinux/slopinux `run-test-slopinit` and its variants
+- **Tests:** host `slopctl-test` 72 checks PASS 2026-12-30 in the regular and UBSan builds, 10 of them with the kept answers of `slopinit` (D-266); QEMU: `boot-test-slopctl` PASS 2026-12-28, also with the program from the recipe, and in Slopinux/slopinux `run-test-slopinit` and its variants
 - **Known problems:** none known; an answer longer than 65,535 bytes is refused as incomplete, and the largest of `slopinit` has about 14 KB
 
 ## Known issues
