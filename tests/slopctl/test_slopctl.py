@@ -37,6 +37,28 @@ KEPT_ANSWERS = [
     (["reboot"], b"OK\n", 0, b"", b""),
     (["stop", "no-such-unit"], b"ERR unknown service\n", 1, b"",
      b"slopctl: unknown service\n"),
+    # The reasons of slopinit.
+    (["start", "web"], b"ERR cannot start web: /etc/slop/services/available/web.conf:4: unknown key 'restrat'\n",
+     1, b"", b"slopctl: cannot start web: /etc/slop/services/available/web.conf:4: unknown key 'restrat'\n"),
+    (["status", "web"], b"OK\nname=web\nstate=failed\nenabled=yes\npid=0\nexit=0\ndescription=\n"
+                        b"reason=/etc/slop/services/available/web.conf:4: unknown key 'restrat'\nEND\n", 0,
+     b"name=web\nstate=failed\nenabled=yes\npid=0\nexit=0\ndescription=\n"
+     b"reason=/etc/slop/services/available/web.conf:4: unknown key 'restrat'\n", b""),
+    # exit= is a wait status, which slopctl puts into words. What it cannot read stays as it is.
+    *((["status", "web"], b"OK\nname=web\nexit=%s\ndescription=exit=768\nEND\n" % sent, 0,
+       b"name=web\nexit=%s\ndescription=exit=768\n" % shown, b"")
+      for sent, shown in ((b"0", b"0"), (b"768", b"3"), (b"32512", b"127"), (b"65280", b"255"),
+                          (b"9", b"killed by signal 9"), (b"139", b"killed by signal 11"),
+                          (b"", b""), (b"3x", b"3x"), (b"-1", b"-1"), (b"99999999999999", b"99999999999999"))),
+    # A unit that failed gives status 1, also without a reason, as slopinit 0.1 sends it. A unit may be
+    # called `failed`, and a reason of another unit may have the word.
+    (["reload"], b"OK\ndb\tstarted\nweb\tfailed\tits file is wrong\nEND\n", 1,
+     b"db\tstarted\nweb\tfailed\tits file is wrong\n", b""),
+    (["reload", "web"], b"OK\nweb\tfailed\nEND\n", 1, b"web\tfailed\n", b""),
+    (["reload"], b"OK\nfailed\tunchanged\nweb\tunchanged\tit has\tfailed\ndb\tfailedx\nEND\n", 0,
+     b"failed\tunchanged\nweb\tunchanged\tit has\tfailed\ndb\tfailedx\n", b""),
+    (["reload"], b"OK\nweb\tremoved\tit has no file any more\nEND\n", 0,
+     b"web\tremoved\tit has no file any more\n", b""),
     # What a later slopinit may add.
     (["status", "logger"], b"OK\nname=logger\nstate=running\nnew=1\nEND\n", 0,
      b"name=logger\nstate=running\nnew=1\n", b""),
@@ -113,6 +135,15 @@ def main():
     server.bind("control.sock")  # relative: the path of a checkout may be too long for a socket
     server.listen()
     server.settimeout(60)
+
+    # Another user than root. The system has the socket with mode 0600 of root.
+    os.chmod("control.sock", 0)
+    if os.geteuid() != 0:
+        for command in ("list", "poweroff"):
+            found = end(start(command))
+            check(found == (1, b"", b"slopctl: only root can control services and switch the computer off: "
+                            b"log in as root (in the Live desktop, press F2)\n"), f"not root: {found}")
+    os.chmod("control.sock", 0o600)
 
     for arguments, request in REQUESTS:
         ended = arguments[0].lower() in ("list", "status", "reload")
