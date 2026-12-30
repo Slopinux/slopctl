@@ -44,6 +44,12 @@ KEPT_ANSWERS = [
                         b"reason=/etc/slop/services/available/web.conf:4: unknown key 'restrat'\nEND\n", 0,
      b"name=web\nstate=failed\nenabled=yes\npid=0\nexit=0\ndescription=\n"
      b"reason=/etc/slop/services/available/web.conf:4: unknown key 'restrat'\n", b""),
+    # exit= is a wait status, which slopctl puts into words. What it cannot read stays as it is.
+    *((["status", "web"], b"OK\nname=web\nexit=%s\ndescription=exit=768\nEND\n" % sent, 0,
+       b"name=web\nexit=%s\ndescription=exit=768\n" % shown, b"")
+      for sent, shown in ((b"0", b"0"), (b"768", b"3"), (b"32512", b"127"), (b"65280", b"255"),
+                          (b"9", b"killed by signal 9"), (b"139", b"killed by signal 11"),
+                          (b"", b""), (b"3x", b"3x"), (b"-1", b"-1"), (b"99999999999999", b"99999999999999"))),
     # A unit that failed gives status 1, also without a reason, as slopinit 0.1 sends it. A unit may be
     # called `failed`, and a reason of another unit may have the word.
     (["reload"], b"OK\ndb\tstarted\nweb\tfailed\tits file is wrong\nEND\n", 1,

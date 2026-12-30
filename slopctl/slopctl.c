@@ -9,6 +9,7 @@
 #include <string.h>
 #include <sys/socket.h>
 #include <sys/un.h>
+#include <sys/wait.h>
 #include <unistd.h>
 
 #include "slopinit.h"
@@ -77,6 +78,33 @@ static int reload_failed(const char *lines)
             ;
     }
     return 0;
+}
+
+/* Print the answer to STATUS. slopinit sends a wait status as exit=: 768 is the status 3, and 9 the signal 9. */
+static int print_status(const char *lines)
+{
+    static const char field[] = "\nexit=";
+    char text[48];
+    const char *start = strstr(lines, field);
+    const char *end;
+    int status = 0;
+    int n;
+
+    if (start == NULL)
+        return slop_write_all(1, lines, strlen(lines));
+    start += sizeof field - 1;
+    for (end = start; *end >= '0' && *end <= '9' && status <= 0xffff; end++)
+        status = status * 10 + (*end - '0');
+    if (end == start || *end != '\n' || status > 0xffff)
+        return slop_write_all(1, lines, strlen(lines));
+    if (WIFSIGNALED(status))
+        n = snprintf(text, sizeof text, "killed by signal %d", WTERMSIG(status));
+    else
+        n = snprintf(text, sizeof text, "%d", WEXITSTATUS(status));
+    if (n < 0 || slop_write_all(1, lines, (size_t)(start - lines)) != 0 ||
+        slop_write_all(1, text, (size_t)n) != 0)
+        return -1;
+    return slop_write_all(1, end, strlen(end));
 }
 
 int main(int argc, char **argv)
@@ -207,7 +235,8 @@ int main(int argc, char **argv)
             (void)fprintf(stderr, "slopctl: incomplete response\n");
             return 1;
         }
-        if (slop_write_all(1, body, strlen(body)) != 0) {
+        if ((strcmp(command, "STATUS") == 0 ? print_status(body)
+                                            : slop_write_all(1, body, strlen(body))) != 0) {
             (void)fprintf(stderr, "slopctl: cannot write the output: errno %d\n",
                           errno);
             return 1;

@@ -11,6 +11,9 @@ slopctl reload [NAME]
 slopctl poweroff|reboot
 ```
 
+In the answer to `status`, `exit` is how the last process ended: its status, such as `3`, or
+`killed by signal 9`.
+
 If a service does not start or its file is wrong, `start`, `status` and `reload` say why. The status of
 `reload` is 1 if it could not do everything, and a running service whose new file is wrong goes on as before.
 For that `slopinit` must be as new as this version.

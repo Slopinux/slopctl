@@ -47,4 +47,16 @@ is running enabled
 status=0
 said=$(slopctl start no-such-service 2>&1) || status=$?
 [ "$status $said" = "1 slopctl: unknown service" ] || fail "an unknown service: $status '$said'"
+
+cat >/etc/slop/services/available/three.conf <<'END'
+exec = /bin/slopsh
+arg = -c
+arg = exit 3
+type = oneshot
+END
+slopctl reload >/tmp/reload
+slopctl start three || true # an older slopinit does not call this an error
+slopctl status three | grep -q -F "exit=3" || fail "the exit status 3: $(slopctl status three)"
+slopctl stop example
+slopctl status example | grep -q -F "exit=killed by signal 15" || fail "SIGTERM: $(slopctl status example)"
 # boot-test-result ends the boot with slopctl poweroff.
