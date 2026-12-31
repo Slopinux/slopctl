@@ -27,9 +27,7 @@ None recorded besides *Known problems* above.
 
 ## Next tasks
 
-1. The first release from this repository, 0.1.1. An agent first boots the program of the recipe
-   ([how](TESTING.md)): done on 2026-12-28 with `slopcc` 0.1.2 for the sources of today, and needed again if
-   `slopctl/` or `recipe/` changes before the tag. Then an owner sets the tag, signs the package and
-   publishes it. 0.1.0 was made in Slopinux/slopinux.
-2. In Slopinux/slopinux, use the published package and remove the copy of these files
-   ([the steps](https://github.com/Slopinux/slopinux/blob/main/docs/DECENTRALIZATION.md#moving-a-component), D-274).
+1. The release 0.1.2 with the changes since 0.1.1. Its recipe takes the C library from the package `sloplibc`, and it is made with
+   SDK 5 ([D-288](https://github.com/Slopinux/slopinux/blob/main/docs/DECISIONS.md)). Before the tag an agent boots the program of the
+   recipe ([how](TESTING.md)): done on 2026-12-31 for these sources. An owner sets the tag, signs the
+   package and publishes it in `dev` and `core`, which have 0.1.1.

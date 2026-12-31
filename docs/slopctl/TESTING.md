@@ -18,8 +18,8 @@ Shared rules, deadlines and quality gates: [TESTING.md](https://github.com/Slopi
   `make run-test-sdk` runs it.
 
 No suite here runs the program of the recipe: `make release` packages GCC's program and only fetches the
-recipe (D-274). **So before a release, build the recipe with the `slopcc` that it asks for and run the boot
-test with the result**, with `SLOPCC` as the `payload` of that package:
+recipe (D-274). **So before a release, build the recipe with the packages that it asks for and run the boot
+test with the result**, with `SLOPCC` and `SLOPLIBC` as the `payload` of these packages:
 
 ```sh
 make release
@@ -27,6 +27,7 @@ work=$PWD/build/recipe-boot
 source=$work/build/src/slopctl-$(sed -n 's/^RELEASE_VERSION *:= *//p' settings.mk)
 mkdir -p "$work/deps" "$source"
 ln -s "$SLOPCC" "$work/deps/slopcc"
+ln -s "$SLOPLIBC" "$work/deps/sloplibc"
 cp --parents LICENSE slopctl/*.c slopinit/include/slopinit.h "$source"
 sed "s,/deps/,$work/deps/,g; s,/build/src/,$work/build/src/," build/release/recipe/build.sh |
     DESTDIR=$work sh
@@ -41,7 +42,8 @@ would contain it.
 ## Suites that stay in Slopinux/slopinux
 
 They run it with programs of other components. When the images there are made from packages, they take the
-published package, which has no UBSan build (D-249).
+published package, which has no UBSan build (D-249). So none of them sees a change that is made here before its
+release: run `run-test-slopinit` there with these files first.
 
 | Suite | Needs |
 |---|---|
