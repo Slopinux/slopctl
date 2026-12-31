@@ -2,7 +2,7 @@
 
 # The version of the next release, only here: slopctl does not print one. 0.1.0 is the package that
 # Slopinux/slopinux makes.
-RELEASE_VERSION  := 0.1.1
+RELEASE_VERSION  := 0.1.2
 RELEASE_PROGRAMS := slopctl
 RELEASE_SOURCES  := LICENSE $(wildcard slopctl/*.[ch]) slopinit/include/slopinit.h
 UBSAN_PROGRAMS   := slopctl-ubsan slopctl-at-path-ubsan
